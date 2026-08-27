@@ -1,0 +1,50 @@
+{% extends 'vault/base.html' %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <h2 class="text-3xl font-black text-white">🎬 My Watchlist</h2>
+    
+    <div class="flex flex-wrap gap-2">
+        {% for status in status_choices %}
+            <a 
+                href="{% url 'my_watchlist' %}?status={{ status }}" 
+                class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if selected_status == status %}bg-indigo-600 text-white{% else %}bg-gray-800 text-gray-300 hover:bg-gray-700{% endif %}"
+            >
+                {{ status }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for entry in watchlist_entries %}
+        <div class="bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-700 flex flex-col justify-between">
+            <div>
+                <img src="{{ entry.anime.image_url }}" alt="{{ entry.anime.title }}" class="w-full h-72 object-cover">
+                <div class="p-4">
+                    <span class="inline-block text-xs font-semibold px-2 py-1 rounded mb-2 {% if entry.status == 'Completed' %}bg-green-900 text-green-300{% elif entry.status == 'Watching' %}bg-blue-900 text-blue-300{% elif entry.status == 'Dropped' %}bg-red-900 text-red-300{% else %}bg-yellow-900 text-yellow-300{% endif %}">
+                        {{ entry.status }}
+                    </span>
+                    <h3 class="font-bold text-base leading-tight mb-2 text-white">{{ entry.anime.title }}</h3>
+                    <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+                        <span>⭐ {{ entry.anime.score|default:"N/A" }}</span>
+                        <span>{{ entry.anime.episodes|default:"?" }} eps</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 pt-0 flex justify-between items-center border-t border-gray-700/50 mt-2">
+                <span class="text-[10px] text-gray-500">Added {{ entry.added_at|date:"M d, Y" }}</span>
+                <a href="{% url 'remove_from_watchlist' entry.id %}" class="text-xs text-red-400 hover:text-red-300 font-semibold" onclick="return confirm('Remove this anime?')">
+                    Delete
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-span-full text-center py-16 text-gray-400 bg-gray-800/40 rounded-2xl border border-gray-800">
+            <p class="text-lg font-medium mb-2">Your watchlist is empty.</p>
+            <a href="{% url 'home' %}" class="text-indigo-400 hover:underline text-sm font-semibold">Discover anime to add &rarr;</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
